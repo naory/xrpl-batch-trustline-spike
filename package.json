@@ -1,0 +1,13 @@
+{
+  "name": "xrpl-batch-trustline-spike",
+  "version": "1.0.0",
+  "description": "Prototype: remove an XRPL trustline that still holds a balance with one Batch transaction",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "qrcode-terminal": "^0.12.0",
+    "xrpl": "^6.0.0",
+    "xumm-sdk": "^1.11.2"
+  },
+  "private": true
+}
