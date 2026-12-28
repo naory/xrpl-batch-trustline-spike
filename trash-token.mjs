@@ -60,6 +60,8 @@ const simulate = async tx => {
   try {
     const r = await client.request({ command: 'simulate', tx_json: { ...tx, Account: address } })
     const meta = r.result.meta ?? {}
+    const result = r.result.engine_result ?? meta.TransactionResult
+    if (!/^te[cfmlrs][A-Z_]+$/.test(result ?? '')) throw new Error(`unexpected simulate response: ${JSON.stringify(r.result).slice(0, 200)}`)
     let xrpDelta = 0
     for (const n of meta.AffectedNodes ?? []) {
       const m = n.ModifiedNode
@@ -68,9 +70,11 @@ const simulate = async tx => {
       }
     }
     const fee = Number(r.result.tx_json?.Fee ?? 0)
-    return { result: r.result.engine_result ?? meta.TransactionResult, xrpOut: xrpDelta + fee }
+    return { result, xrpOut: xrpDelta + fee }
   } catch (e) {
-    return { result: e.data?.error ?? e.message, xrpOut: 0 }
+    // A node or network error says nothing about the token. Stop here: treating it as
+    // "no buyer" would silently switch the plan to giving the balance back to the issuer.
+    fail(`could not simulate ${tx.TransactionType} (${e.data?.error ?? e.message}); nothing was sent, try again`)
   }
 }
 
